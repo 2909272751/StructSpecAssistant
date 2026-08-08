@@ -1,0 +1,41 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StructSpecAssistant.Core", "src\StructSpecAssistant.Core\StructSpecAssistant.Core.csproj", "{33FDDFF1-0553-4A8F-8C0F-3B343F875651}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StructSpecAssistant.App", "src\StructSpecAssistant.App\StructSpecAssistant.App.csproj", "{6C9E65B5-AE2B-4F4B-A1CD-56D1C5FC7975}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StructSpecAssistant.Importer", "src\StructSpecAssistant.Importer\StructSpecAssistant.Importer.csproj", "{F7C20229-24B8-4115-82E8-52E5C90424A6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{3481C537-ADDB-41F4-B34A-8074E9905202}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "StructSpecAssistant.Core.Tests", "src\StructSpecAssistant.Core.Tests\StructSpecAssistant.Core.Tests.csproj", "{B64BE596-7EBC-403E-B51D-A24EFE905CB1}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{33FDDFF1-0553-4A8F-8C0F-3B343F875651}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{33FDDFF1-0553-4A8F-8C0F-3B343F875651}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{33FDDFF1-0553-4A8F-8C0F-3B343F875651}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{33FDDFF1-0553-4A8F-8C0F-3B343F875651}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6C9E65B5-AE2B-4F4B-A1CD-56D1C5FC7975}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6C9E65B5-AE2B-4F4B-A1CD-56D1C5FC7975}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6C9E65B5-AE2B-4F4B-A1CD-56D1C5FC7975}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6C9E65B5-AE2B-4F4B-A1CD-56D1C5FC7975}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F7C20229-24B8-4115-82E8-52E5C90424A6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F7C20229-24B8-4115-82E8-52E5C90424A6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F7C20229-24B8-4115-82E8-52E5C90424A6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F7C20229-24B8-4115-82E8-52E5C90424A6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B64BE596-7EBC-403E-B51D-A24EFE905CB1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B64BE596-7EBC-403E-B51D-A24EFE905CB1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B64BE596-7EBC-403E-B51D-A24EFE905CB1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B64BE596-7EBC-403E-B51D-A24EFE905CB1}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{B64BE596-7EBC-403E-B51D-A24EFE905CB1} = {3481C537-ADDB-41F4-B34A-8074E9905202}
+	EndGlobalSection
+EndGlobal

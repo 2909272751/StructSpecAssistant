@@ -1,0 +1,57 @@
+# ===== 构建产物 =====
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# ===== 开发/工具环境 =====
+.tools/
+.codex-helper/
+
+# ===== 规范库与数据（用户数据不入库）=====
+data/
+Library/
+V2 Library/
+*.chm
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.mdb
+
+# ===== 模型缓存与临时文件 =====
+*.onnx
+*.onnx.data
+*.tmp
+*.temp
+~$*
+
+# ===== 日志 =====
+*.log
+logs/
+
+# ===== 凭据与本地配置 =====
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+secrets.*
+credentials.*
+api_key*
+apikey*
+
+# ===== 操作系统杂项 =====
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# ===== 测试/调试输出 =====
+TestResults/
+coverage/
+*.coverage

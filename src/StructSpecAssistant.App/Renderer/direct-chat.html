@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!--
+  持久化直接聊天渲染器：只加载一次，之后全部通过 WebMessage/DOM 更新正文、状态、引用和公式。
+  - ready 握手：页面脚本就绪后向宿主发 { type:'ready', protocol:1 }（JSON 对象，主机须以 JSON 读取）。
+  - rendered 回执：最终排版（version>0）渲染完成后发 { type:'rendered', answerId, version }，
+    宿主只在收到回执后才写“完成”状态；流式快照（version=0）不回报。
+  - answer 身份：每条 render/status/clear 都携带 answerId；旧问题/取消请求的迟到消息被忽略。
+  - 积压队列：宿主在 ready 之前发送的消息会入队，ready 后按序补发。
+  - 批节流：宿主以 ~100ms 为一批注入流式快照，本页只做 DOM 替换 + KaTeX 重渲染，绝不整页重载。
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://formula.local; script-src 'unsafe-inline' https://formula.local; font-src https://formula.local; img-src 'none'; connect-src 'none'; frame-src 'none'">
+<link rel="stylesheet" href="https://formula.local/katex.min.css">
+<style>
+body{margin:0;padding:14px 16px 22px;font-family:'Microsoft YaHei UI','Microsoft YaHei',sans-serif;font-size:14px;line-height:1.75;color:#162534;background:#F6FAF7}
+#statusBar{display:none;font-size:12px;color:#5A6775;background:#EAF3FB;border:1px solid #C9DCEB;border-radius:5px;padding:5px 10px;margin:0 0 10px}
+.answer{min-height:120px}
+.empty-state{color:#8A94A0;font-size:13px;text-align:center;padding:56px 20px}
+h1{font-size:19px;margin:16px 0 8px}
+h2{font-size:17px;margin:14px 0 6px}
+h3{font-size:15px;margin:12px 0 5px}
+p{margin:7px 0}
+ul,ol{margin:7px 0;padding-left:24px}
+li{margin:3px 0}
+strong{font-weight:600}
+mark{background:#FFF4B2;color:#2F3B47;padding:0 2px;border-radius:2px}
+code{font-family:Consolas,'Courier New',monospace;font-size:0.92em;background:#EEF2F6;border:1px solid #E0E6EC;border-radius:3px;padding:0 4px}
+hr{border:none;border-top:1px solid #D5DEE7;margin:12px 0}
+table{border-collapse:collapse;margin:9px 0;width:100%}
+th,td{border:1px solid #C7D3E0;padding:5px 9px;text-align:left;vertical-align:top}
+th{background:#EBF3F9;font-weight:600}
+tr:nth-child(2n) td{background:#FBFCFE}
+a.citation-link{color:#1E90FF;text-decoration:underline;cursor:pointer}
+a.citation-link.possible{color:#4682B4}
+.citation-pending{color:#8A94A0}
+.math-inline{display:inline-block;vertical-align:middle}
+.math-block{text-align:center;margin:10px 0;padding:7px 10px;background:#F8FAFD;border-radius:5px;overflow-x:auto}
+.katex-fallback{display:inline-block;color:#B00020;background:#FFF4F4;border:1px dashed #E2B6B6;border-radius:4px;padding:2px 8px;white-space:pre-wrap;font-family:Consolas,'Courier New',monospace}
+.math-block.katex-fallback{display:block;text-align:left}
+</style>
+</head>
+<body>
+<div id="statusBar"></div>
+<div id="answerHost" class="answer"></div>
+<div id="emptyState" class="empty-state">直接在下方输入问题，回答会显示在这里。<br>规范引用定位、表格与公式均在此同一展示面完成。</div>
+<script src="https://formula.local/katex.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var currentAnswerId = -1;
+  var currentVersion = 0;
+  var answerHost = document.getElementById('answerHost');
+  var statusBar = document.getElementById('statusBar');
+  var emptyState = document.getElementById('emptyState');
+
+  // 页面内容由 DirectChatHtmlRenderer.RenderBody 生成：只含受控 HTML，
+  // 数学与引用均为 data-latex / structspec-ref://N 占位，不做任何 innerHTML 注入之外的信任假设。
+  function renderMath(root) {
+    var nodes = (root || document).querySelectorAll('[data-latex]');
+    for (var i = 0; i < nodes.length; i++) {
+      (function (el) {
+        if (el.getAttribute('data-rendered') === '1') return;
+        var latex = el.getAttribute('data-latex');
+        try { latex = JSON.parse(latex); } catch (e) { /* 保留原文 */ }
+        try {
+          katex.render(latex, el, {
+            throwOnError: false,
+            displayMode: el.classList.contains('math-block'),
+            strict: 'ignore'
+          });
+        } catch (e) {
+          // 单个公式失败只降级为可复制的原始 LaTeX，不影响整篇回答可读。
+          el.textContent = latex;
+          el.classList.add('katex-fallback');
+        }
+        el.setAttribute('data-rendered', '1');
+      })(nodes[i]);
+    }
+  }
+
+  function applyContent(msg) {
+    if (typeof msg.answerId !== 'number') return;
+    if (msg.answerId < currentAnswerId) return;           // 旧问题的迟到消息不得覆盖新答案
+    if (msg.answerId > currentAnswerId) {                 // 新问题开始：重置展示面
+      currentAnswerId = msg.answerId;
+      currentVersion = 0;
+      answerHost.innerHTML = '';
+    }
+    var version = typeof msg.version === 'number' ? msg.version : 0;
+    if (version > 0) {
+      currentVersion = version;
+    } else if (currentVersion > 0) {
+      return;                                             // 最终排版已渲染，忽略流式快照
+    }
+    if (emptyState) emptyState.style.display = 'none';
+    answerHost.innerHTML = msg.html || '';
+    renderMath(answerHost);
+    // 最终排版（version>0）渲染完成回执：宿主只在收到本回执后才写“完成”状态，
+    // 避免“宿主已投递”误判为用户已看到答案；流式快照（version=0）不回报，避免高频消息。
+    if (version > 0) {
+      try {
+        window.chrome.webview.postMessage({ type: 'rendered', answerId: msg.answerId, version: version });
+      } catch (e) { /* 回执失败不影响正文显示 */ }
+    }
+  }
+
+  function applyStatus(msg) {
+    if (typeof msg.answerId === 'number' && msg.answerId < currentAnswerId) return;
+    if (!msg.text) {
+      statusBar.style.display = 'none';
+      statusBar.textContent = '';
+      return;
+    }
+    statusBar.textContent = msg.text;
+    statusBar.style.display = 'block';
+  }
+
+  function applyClear(msg) {
+    if (typeof msg.answerId === 'number') currentAnswerId = msg.answerId;
+    currentVersion = 0;
+    answerHost.innerHTML = '';
+    if (emptyState) emptyState.style.display = '';
+    statusBar.style.display = 'none';
+    statusBar.textContent = '';
+  }
+
+  window.chrome.webview.addEventListener('message', function (event) {
+    var msg = event.data;
+    if (!msg || typeof msg !== 'object' || !msg.type) return;
+    switch (msg.type) {
+      case 'render': applyContent(msg); break;
+      case 'status': applyStatus(msg); break;
+      case 'clear': applyClear(msg); break;
+      default: break;
+    }
+  });
+
+  // 页面脚本错误（如 KaTeX 加载失败）上报宿主，用于本地渲染诊断；不打断宿主主流程。
+  window.addEventListener('error', function (event) {
+    try {
+      window.chrome.webview.postMessage({
+        type: 'render-error',
+        answerId: currentAnswerId >= 0 ? currentAnswerId : null,
+        message: String(event.message || 'unknown')
+      });
+    } catch (e) { /* 诊断上报失败忽略 */ }
+  });
+
+  // ready 握手：宿主在收到此消息前把消息放入积压队列。
+  window.chrome.webview.postMessage({ type: 'ready', protocol: 1 });
+})();
+</script>
+</body>
+</html>

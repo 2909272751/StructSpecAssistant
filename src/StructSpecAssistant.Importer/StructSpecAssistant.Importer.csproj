@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\StructSpecAssistant.Core\StructSpecAssistant.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\.tools\models\bge-small-zh-v1.5-onnx\model.onnx"
+             Link="semantic-model\model.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\.tools\models\bge-small-zh-v1.5-onnx\vocab.txt"
+             Link="semantic-model\vocab.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\.tools\models\bge-small-zh-v1.5-onnx\tokenizer.json"
+             Link="semantic-model\tokenizer.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\.tools\models\bge-small-zh-v1.5-onnx\tokenizer_config.json"
+             Link="semantic-model\tokenizer_config.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\.tools\models\bge-small-zh-v1.5-onnx\model-id.txt"
+             Link="semantic-model\model-id.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

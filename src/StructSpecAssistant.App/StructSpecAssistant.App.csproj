@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- The desktop installer must run on a new Windows PC without a separately installed .NET runtime. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>false</PublishSingleFile>
+    <!-- 1.0.0 发布：稳定版本与产品元数据（安装器与发布文档使用同一来源） -->
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>1.0.0</InformationalVersion>
+    <Product>结构规范助手</Product>
+    <AssemblyTitle>结构规范助手</AssemblyTitle>
+    <Description>Windows 本地规范阅读、检索与可核验 AI 解读工具</Description>
+    <ApplicationIcon>..\..\assets\branding\structspecassistant-icon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\branding\structspecassistant-icon.ico"
+              Link="Assets\structspecassistant-icon.ico" />
+    <ProjectReference Include="..\StructSpecAssistant.Core\StructSpecAssistant.Core.csproj" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3719.77" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\.tools\models\bge-small-zh-v1.5-onnx\model.onnx"
+             Link="semantic-model\model.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\.tools\models\bge-small-zh-v1.5-onnx\vocab.txt"
+             Link="semantic-model\vocab.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\.tools\models\bge-small-zh-v1.5-onnx\tokenizer.json"
+             Link="semantic-model\tokenizer.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\.tools\models\bge-small-zh-v1.5-onnx\tokenizer_config.json"
+             Link="semantic-model\tokenizer_config.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\.tools\models\bge-small-zh-v1.5-onnx\model-id.txt"
+             Link="semantic-model\model-id.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\THIRD_PARTY_NOTICES.md"
+             Link="THIRD_PARTY_NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\.tools\katex\package\dist\katex.min.js"
+             Link="formula-renderer\katex.min.js" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\.tools\katex\package\dist\katex.min.css"
+             Link="formula-renderer\katex.min.css" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\.tools\katex\package\dist\fonts\**\*"
+             Link="formula-renderer\fonts\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Renderer\direct-chat.html"
+             Link="renderer\direct-chat.html" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
