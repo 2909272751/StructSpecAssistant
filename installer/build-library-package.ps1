@@ -2,7 +2,7 @@
 # 结构规范助手 - 规范库伴随安装包构建入口（可重复运行）
 # ----------------------------------------------------------------------------
 # 用途：
-#   为 1.0.0 同一 GitHub Release 构建「规范库伴随安装器」：
+#   为 1.0.1 同一 GitHub Release 构建「规范库伴随安装器」：
 #     StructSpecAssistant-Library-Setup-<版本>-win-x64.exe
 #   数据包安装到 %LOCALAPPDATA%\StructSpecAssistant\Library，
 #   主程序自动识别该目录，用户无需填写路径或重新导入 CHM。
@@ -12,7 +12,7 @@
 #     -SourceLibrary "C:\Users\Lenovo\AppData\Local\StructSpecAssistant\Library.v2.r2.building-b6d368592ac34552bbfc1d6b307eaf30"
 #
 # 可选参数：
-#   -Version        数据包版本，默认 1.0.0（不提升应用版本号）。
+#   -Version        数据包版本，默认 1.0.1（不提升应用版本号）。
 #   -SkipCompile    仅执行源库验证与 staging，不调用 Inno Setup 编译
 #                   （用于预检/验证 staging 内容）。
 #
@@ -33,7 +33,7 @@
 [CmdletBinding()]
 param(
     [string]$SourceLibrary,
-    [string]$Version = '1.0.0',
+    [string]$Version = '1.0.1',
     [switch]$SkipCompile
 )
 
@@ -56,7 +56,7 @@ if (-not $SourceLibrary) {
     Write-Host '错误：未指定源规范库目录（-SourceLibrary 为必填参数）。' -ForegroundColor Red
     Write-Host '用法示例：' -ForegroundColor Yellow
     Write-Host '  powershell -ExecutionPolicy Bypass -File .\installer\build-library-package.ps1 -SourceLibrary "C:\Users\Lenovo\AppData\Local\StructSpecAssistant\Library.v2.r2.building-b6d368592ac34552bbfc1d6b307eaf30"' -ForegroundColor Yellow
-    Write-Host '（示例路径为当前 1.0.0 正式 V2 库目录；脚本不内置任何用户绝对路径。）' -ForegroundColor Yellow
+    Write-Host '（示例路径为当前 1.0.1 正式 V2 库目录；脚本不内置任何用户绝对路径。）' -ForegroundColor Yellow
     exit 1
 }
 if (-not (Test-Path -LiteralPath $SourceLibrary)) {

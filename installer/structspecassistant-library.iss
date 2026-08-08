@@ -1,20 +1,22 @@
 ﻿; ============================================================================
-; 结构规范助手 1.0.0 规范库伴随安装器定义（Inno Setup 6）
+; 结构规范助手 1.0.1 规范库伴随安装器定义（Inno Setup 6）
 ; ----------------------------------------------------------------------------
 ; 构建方式：installer/build-library-package.ps1（PowerShell 构建入口，可重复运行）
 ; 打包范围：仅 artifacts\library-staging\Library\*（白名单：library.sqlite、
 ;           manifest.json、manifest.v2.json、content\、reader-cache\、
 ;           library-package.json）。
 ; 不打包：主应用、主安装器、AI 设置、日志、trace、evidence、备份、CHM。
-; 安装目标：{localappdata}\StructSpecAssistant\Library（主程序自动识别，
-;           无需用户填写路径或重新导入 CHM）。
+; 安装目标：默认 {localappdata}\StructSpecAssistant\Library，但允许选择任意
+;           可写本地盘目录（DisableDirPage=no）。安装完成后写入活动库
+;           位置记录（当前用户注册表；兼容旧 active-library.json），
+;           主程序据此发现实际安装位置；卸载仅在记录仍指向本目录时清除。
 ; 该数据安装器不读取或修改 StructSpecAssistant-Test 下的 AI 设置；
 ; 卸载仅删除本安装器安装的库文件，不清理用户 AI 配置。
 ; 本脚本文件保存为 UTF-8（含 BOM），以便 Inno Setup 6 正确解析中文提示。
 ; ============================================================================
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.0.1"
 #endif
 
 [Setup]
@@ -27,9 +29,10 @@ AppPublisher=结构规范助手
 VersionInfoVersion={#AppVersion}.0
 VersionInfoProductName=结构规范助手 规范库
 VersionInfoProductVersion={#AppVersion}
-; per-user 安装：无需管理员权限；目标固定为规范库目录，主程序自动发现
+; per-user 安装：无需管理员权限；默认规范库目录，但允许安装到任意可写本地盘
 DefaultDirName={localappdata}\StructSpecAssistant\Library
 DisableProgramGroupPage=yes
+DisableDirPage=no
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -107,4 +110,37 @@ begin
     mbConfirmation, MB_YESNO);
   if Answer <> IDYES then
     Result := False;
+end;
+
+// ----------------------------------------------------------------------------
+// 活动规范库位置记录（1.0.1）
+// 使用当前用户注册表保存单个 Unicode 路径，避免安装器把中文目录以错误编码
+// 写入文本文件；不含 API Key、用户问题、规范内容或日志。
+// 主程序仍兼容已有的 active-library.json 文件记录。
+// ----------------------------------------------------------------------------
+const
+  ActiveLocationRegistryKey = 'Software\StructSpecAssistant';
+  ActiveLocationRegistryValue = 'ActiveLibraryPath';
+
+procedure WriteActiveLibraryLocation(const LibraryPath: string);
+begin
+  RegWriteStringValue(HKCU, ActiveLocationRegistryKey, ActiveLocationRegistryValue, LibraryPath);
+end;
+
+// 安装完成后记录实际安装的库位置。
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+    WriteActiveLibraryLocation(ExpandConstant('{app}'));
+end;
+
+// 卸载时仅在记录仍指向被卸载目录时才清除，绝不误删其它库的记录。
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  ExistingPath: string;
+begin
+  if (CurUninstallStep = usUninstall) and
+     RegQueryStringValue(HKCU, ActiveLocationRegistryKey, ActiveLocationRegistryValue, ExistingPath) and
+     (CompareText(RemoveBackslashUnlessRoot(ExistingPath), RemoveBackslashUnlessRoot(ExpandConstant('{app}'))) = 0) then
+    RegDeleteValue(HKCU, ActiveLocationRegistryKey, ActiveLocationRegistryValue);
 end;

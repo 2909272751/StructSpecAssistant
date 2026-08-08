@@ -1,34 +1,40 @@
 # 结构规范助手
 
-Windows 本地规范阅读、检索与可核验 AI 解读工具。完整目标、数据边界与验收标准见 [PROJECT_BRIEF.md](PROJECT_BRIEF.md)，1.0.0 发布说明见 [RELEASE_NOTES_v1.0.0.md](RELEASE_NOTES_v1.0.0.md)。
+Windows 本地规范阅读、检索与可核验 AI 解读工具。完整目标、数据边界与验收标准见 [PROJECT_BRIEF.md](PROJECT_BRIEF.md)，1.0.0 发布说明见 [RELEASE_NOTES_v1.0.0.md](RELEASE_NOTES_v1.0.0.md)，1.0.1 发布说明见 [RELEASE_NOTES_v1.0.1.md](RELEASE_NOTES_v1.0.1.md)。
 
 开发中的 AI 检索、真实 BGE embedding、数据迁移和验收进度见 [AI_RETRIEVAL_UPGRADE_LEDGER.md](docs/AI_RETRIEVAL_UPGRADE_LEDGER.md)。
 
-## 安装（1.0.0）
+## 安装（1.0.1）
 
 同一 GitHub Release 提供**两个 EXE**：
 
 | 安装器 | 说明 |
 | --- | --- |
-| `StructSpecAssistant-Setup-1.0.0-win-x64.exe` | 主程序安装器 |
-| `StructSpecAssistant-Library-Setup-1.0.0-win-x64.exe` | 规范库伴随安装器（体积较大，仅规范库数据） |
+| `StructSpecAssistant-Setup-1.0.1-win-x64.exe` | 主程序安装器 |
+| `StructSpecAssistant-Library-Setup-1.0.1-win-x64.exe` | 规范库伴随安装器（体积较大，仅规范库数据） |
 
-**安装顺序**：先安装主程序，再运行规范库数据包（可选但推荐）。规范库数据包安装到 `%LOCALAPPDATA%\StructSpecAssistant\Library`，主程序启动时自动识别，无需填写路径或重新导入 CHM；该数据包**不包含任何 AI 参数**（AI 设置仍在应用内填写）。
+**安装顺序**：先安装主程序，再运行规范库数据包（可选但推荐）。**两者都可安装到任意可写的本地磁盘**（如 D 盘或 E 盘），也可保留默认的 C 盘用户目录。规范库数据包默认安装到 `%LOCALAPPDATA%\StructSpecAssistant\Library`；安装完成后主程序通过活动库位置记录自动识别实际安装位置，无需填写路径或重新导入 CHM；该数据包**不包含任何 AI 参数**（AI 设置仍在应用内填写）。
 
 ### 主程序安装器
 
 - **系统要求**：Windows 10 1809（64 位）或更高版本；需要 Microsoft Edge WebView2 运行时（安装器会主动检查，未安装时可选择一键静默安装官方版本）。
 - **无需**预装 .NET 运行时：安装包为自包含发布，.NET 8 运行时随应用提供。
-- **安装位置**：每用户安装，默认 `%LOCALAPPDATA%\Programs\StructSpecAssistant`，无需管理员权限；创建开始菜单与桌面快捷方式，并注册卸载项。
+- **安装位置**：每用户安装，默认 `%LOCALAPPDATA%\Programs\StructSpecAssistant`，安装器显示目录选择页，可改安装到任意可写本地盘，无需管理员权限；创建开始菜单与桌面快捷方式，并注册卸载项。
 - **升级**：直接运行新版本安装器覆盖升级，不会删除您的规范库与个人数据。
-- **卸载**：通过“设置 → 应用”或控制面板卸载；卸载只删除程序目录，不触碰 `%LOCALAPPDATA%\StructSpecAssistant\Library`。
+- **卸载**：通过“设置 → 应用”或控制面板卸载；卸载只删除程序目录，不触碰您的规范库。
 
 ### 规范库伴随安装器
 
-- 安装到 `%LOCALAPPDATA%\StructSpecAssistant\Library`，每用户安装、无需管理员权限，注册独立卸载项。
+- 默认安装到 `%LOCALAPPDATA%\StructSpecAssistant\Library`，安装器显示目录选择页，可改安装到任意可写本地盘；每用户安装、无需管理员权限，注册独立卸载项。
 - 仅包含正式规范库运行时内容（`library.sqlite`、manifest、`content/`、`reader-cache/`），不含日志、证据库、备份或任何凭据。
+- 安装完成后原子写入活动库位置记录（`%LOCALAPPDATA%\StructSpecAssistant\active-library.json`，仅含绝对库路径与格式版本），主程序据此发现实际库位置；卸载仅在记录仍指向被卸载目录时才清除。
 - 安装前若目标目录已有一个就绪规范库，会给出明确的覆盖确认；静默安装需显式 `/OVERWRITE=1` 参数才允许覆盖。
 - 卸载只删除本数据包安装的库文件，**不清理**应用 AI 配置。
+
+### 数据盘分布
+
+- 主程序、规范库均可安装到 D/E 等任意可写本地盘。
+- C 盘仅保留少量活动库位置记录与用户设置（`%LOCALAPPDATA%\StructSpecAssistant\`）；大型规范库可放置于任意磁盘，不会把大型库复制回 C 盘。
 
 ## 首次运行
 
@@ -85,7 +91,7 @@ dotnet run --project .\src\StructSpecAssistant.Importer\StructSpecAssistant.Impo
 powershell -ExecutionPolicy Bypass -File .\installer\build-installer.ps1
 ```
 
-构建规范库伴随安装器（需要 Inno Setup 6；`-SourceLibrary` 必填，示例为当前 1.0.0 正式 V2 库）：
+构建规范库伴随安装器（需要 Inno Setup 6；`-SourceLibrary` 必填，示例为当前 1.0.1 正式 V2 库）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\installer\build-library-package.ps1 -SourceLibrary "C:\Users\Lenovo\AppData\Local\StructSpecAssistant\Library.v2.r2.building-b6d368592ac34552bbfc1d6b307eaf30"

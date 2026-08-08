@@ -7,11 +7,11 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>false</PublishSingleFile>
-    <!-- 1.0.0 发布：稳定版本与产品元数据（安装器与发布文档使用同一来源） -->
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
-    <InformationalVersion>1.0.0</InformationalVersion>
+    <!-- 1.0.1 发布：稳定版本与产品元数据（安装器与发布文档使用同一来源） -->
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
+    <InformationalVersion>1.0.1</InformationalVersion>
     <Product>结构规范助手</Product>
     <AssemblyTitle>结构规范助手</AssemblyTitle>
     <Description>Windows 本地规范阅读、检索与可核验 AI 解读工具</Description>

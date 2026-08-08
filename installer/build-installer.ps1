@@ -3,7 +3,7 @@
 # ----------------------------------------------------------------------------
 # 用法：
 #   powershell -ExecutionPolicy Bypass -File .\installer\build-installer.ps1
-#   powershell -ExecutionPolicy Bypass -File .\installer\build-installer.ps1 -Version 1.0.0
+#   powershell -ExecutionPolicy Bypass -File .\installer\build-installer.ps1 -Version 1.0.1
 #
 # 前置条件：
 #   - .NET SDK 8（dotnet 在 PATH 中）
@@ -35,7 +35,7 @@ if (-not $Version) {
     $m = Select-String -Path $appCsproj -Pattern '<Version>([^<]+)</Version>'
     if ($m) { $Version = $m.Matches[0].Groups[1].Value }
 }
-if (-not $Version) { $Version = '1.0.0' }
+if (-not $Version) { $Version = '1.0.1' }
 Write-Host ("目标版本：{0}" -f $Version) -ForegroundColor Green
 
 # 2) 检查 .NET SDK

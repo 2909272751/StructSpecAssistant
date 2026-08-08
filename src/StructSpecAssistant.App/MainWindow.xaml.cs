@@ -168,12 +168,20 @@ public partial class MainWindow : Window
         // the packaged, version-matched library must take precedence over stale user data.
         var portableLibrary = Path.Combine(AppContext.BaseDirectory, "Library");
         if (IsReadyLibrary(portableLibrary)) return portableLibrary;
+
+        // 1.0.1: an installer-recorded active library location wins over the historical
+        // default, as long as that library is still ready. A stale/broken record must
+        // never block the fallbacks below, so it is ignored and we continue.
+        var appDataRoot = Path.GetDirectoryName(_userLibraryPath)!;
+        var recorded = ActiveLibraryLocationStore.TryLoad(appDataRoot);
+        if (recorded is not null && IsReadyLibrary(recorded.LibraryPath))
+            return recorded.LibraryPath;
+
         if (IsReadyLibrary(_userLibraryPath)) return _userLibraryPath;
 
         // The production V2 build is intentionally not copied into the test app.
         // This test shell opens the newest ready V2 staging library in place and
         // only uses it for queries, reader navigation and citation verification.
-        var appDataRoot = Path.GetDirectoryName(_userLibraryPath)!;
         var stagingLibrary = Directory.EnumerateDirectories(appDataRoot, "Library.v2*.building-*")
             .Where(IsReadyLibrary)
             .OrderByDescending(path => Directory.GetLastWriteTimeUtc(path))

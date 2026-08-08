@@ -1,5 +1,5 @@
 ﻿; ============================================================================
-; 结构规范助手 1.0.0 安装器定义（Inno Setup 6）
+; 结构规范助手 1.0.1 安装器定义（Inno Setup 6）
 ; ----------------------------------------------------------------------------
 ; 构建方式：installer/build-installer.ps1（PowerShell 构建入口，可重复运行）
 ; 打包范围：仅 dotnet publish -c Release -r win-x64 --self-contained true
@@ -10,7 +10,7 @@
 ; ============================================================================
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.0.1"
 #endif
 
 [Setup]
@@ -25,6 +25,8 @@ VersionInfoProductVersion={#AppVersion}
 DefaultDirName={localappdata}\Programs\StructSpecAssistant
 DefaultGroupName=结构规范助手
 DisableProgramGroupPage=yes
+; 显示目录选择页，允许主程序安装到任意可写本地盘（如 D:/E:）
+DisableDirPage=no
 ; per-user 安装：无需管理员权限，注册卸载项于当前用户
 PrivilegesRequired=lowest
 ; x64 目标（Windows 10 1809 及以上）
